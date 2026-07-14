@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "stm32-blink",
+      "displayName": "Part 1: LED blink only",
+      "description": "Bare LED blink at 0.5 Hz, no UART",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/blink",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/arm-none-eabi.cmake",
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "ENABLE_UART_TX": "OFF",
+        "ENABLE_UART_RX": "OFF"
+      }
+    },
+    {
+      "name": "stm32-uart-tx",
+      "displayName": "Part 2: Blink + UART TX",
+      "description": "LED blink with UART message on each toggle",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/uart-tx",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/arm-none-eabi.cmake",
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "ENABLE_UART_TX": "ON",
+        "ENABLE_UART_RX": "OFF"
+      }
+    },
+    {
+      "name": "stm32-uart-rxtx",
+      "displayName": "Part 3: Blink + UART bidirectional",
+      "description": "LED blink with UART logging and 'rate <ms>' rate-change command",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/uart-rxtx",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/arm-none-eabi.cmake",
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "ENABLE_UART_TX": "ON",
+        "ENABLE_UART_RX": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "blink",
+      "displayName": "Build Part 1",
+      "configurePreset": "stm32-blink"
+    },
+    {
+      "name": "uart-tx",
+      "displayName": "Build Part 2",
+      "configurePreset": "stm32-uart-tx"
+    },
+    {
+      "name": "full",
+      "displayName": "Build Part 3",
+      "configurePreset": "stm32-uart-rxtx"
+    }
+  ]
+}
