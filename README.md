@@ -15,7 +15,7 @@ No RTOS, no HAL — direct register access only.
 
 ## Prerequisites
 
-Tested on **Ubuntu 24.04 LTS**.
+### Ubuntu 24.04 LTS
 
 ```bash
 sudo apt install -y gcc-arm-none-eabi binutils-arm-none-eabi \
@@ -29,6 +29,40 @@ openocd --version             # expect 0.12.x
 cmake --version               # expect 3.20+
 gdb-multiarch --version       # expect 14.x
 ```
+
+### macOS (Homebrew)
+
+Tested on **macOS 26.6 (Tahoe)**, Apple Silicon, with **Homebrew 6.0.20**.
+
+Install [Homebrew](https://brew.sh) first, then:
+
+```bash
+brew install --cask gcc-arm-embedded          # arm-none-eabi-gcc + arm-none-eabi-gdb
+brew install open-ocd ninja cmake
+```
+
+`gdb-multiarch` is not packaged for macOS — the ARM cross toolchain ships its
+own `arm-none-eabi-gdb`, which is equivalent. Wherever this README says
+`gdb-multiarch`, use `arm-none-eabi-gdb` instead.
+
+On Apple Silicon, Homebrew installs to `/opt/homebrew/bin`; make sure it is on
+your `PATH` (`brew` normally handles this).
+
+Verify (versions this setup was tested with):
+```bash
+arm-none-eabi-gcc --version    # 15.3.1  (Arm GNU Toolchain 15.3.Rel1)
+arm-none-eabi-gdb --version    # 16.3
+openocd --version              # 0.12.0
+cmake --version                # 4.4.3   (3.20+ required)
+ninja --version                # 1.13.2
+```
+
+The toolchain is newer than the Ubuntu one above (GCC 15 vs 13, GDB 16 vs 14);
+both build this project without changes.
+
+The macOS Gatekeeper may quarantine the toolchain binaries on first run; if a
+tool is blocked, allow it in **System Settings → Privacy & Security**, or run
+`xattr -dr com.apple.quarantine "$(brew --prefix)/Caskroom/gcc-arm-embedded"`.
 
 ---
 
@@ -122,6 +156,14 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg \
 The `verify` step reads back flash to confirm a correct write; `reset exit`
 resets the chip and closes OpenOCD so the chip runs freely.
 
+> **No port to configure.** OpenOCD talks to the on-board ST-LINK probe as a raw
+> USB device (via libusb), not through a serial/`tty` port. `interface/stlink.cfg`
+> supplies the ST-LINK USB VID/PID list and OpenOCD claims the first matching
+> probe automatically — nothing to pass on the command line. This is a separate
+> connection from the USB-UART adapter picocom uses (`/dev/tty.usbserial-*`). If
+> you have more than one ST-LINK attached, disambiguate with `-c "adapter serial
+> <hex-serial>"`.
+
 ---
 
 ## GDB Debug Session
@@ -148,6 +190,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg \
 # Replace build/blink/firmware.elf with build/uart-tx/firmware.elf
 # or build/uart-rxtx/firmware.elf for Parts 2 and 3.
 gdb-multiarch build/blink/firmware.elf
+# macOS: arm-none-eabi-gdb build/blink/firmware.elf
 ```
 
 ### Essential GDB commands
@@ -220,11 +263,20 @@ cmake --build build/blink --target disasm
 
 ## picocom (Parts 2 and 3)
 
+Install:
+
+```bash
+sudo apt install -y picocom      # Ubuntu
+brew install picocom             # macOS
+```
+
 Connect at 115200 baud, 8N1, no flow control:
 
 ```bash
 picocom -b 115200 --imap lfcrlf /dev/ttyUSB0
-# adjust /dev/ttyUSB0 to your adapter's device node
+# adjust the device node to your adapter:
+#   Ubuntu: /dev/ttyUSB0  (or /dev/ttyACM0)
+#   macOS:  /dev/tty.usbserial-XXXX  — run `ls /dev/tty.usb*` to find it
 ```
 
 To exit picocom at any time: **Ctrl-A** then **Ctrl-X**.
