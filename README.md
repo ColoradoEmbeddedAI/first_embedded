@@ -1,3 +1,5 @@
+Requires setup 1B (1D if using the board) (setup v2)
+
 # STM32F4DISCOVERY Blink Demo
 
 Bare-metal application for the STM32F407VG on the STM32F4DISCOVERY board.
@@ -15,54 +17,16 @@ No RTOS, no HAL — direct register access only.
 
 ## Prerequisites
 
-### Ubuntu 24.04 LTS
+Setup part 1B (ARM toolchain and Renode) installs the ARM GCC toolchain,
+CMake and Ninja. That is enough to build. To flash, debug and watch the UART
+on the board, also do setup part 1D (STM32F4 Discovery board).
 
-```bash
-sudo apt install -y gcc-arm-none-eabi binutils-arm-none-eabi \
-    gdb-multiarch openocd ninja-build cmake
-```
+If you don't have the board, build the `uart-rxtx` variant here and run it
+in Renode with `first_renode`.
 
-Verify:
-```bash
-arm-none-eabi-gcc --version   # expect 13.x
-openocd --version             # expect 0.12.x
-cmake --version               # expect 3.20+
-gdb-multiarch --version       # expect 14.x
-```
-
-### macOS (Homebrew)
-
-Tested on **macOS 26.6 (Tahoe)**, Apple Silicon, with **Homebrew 6.0.20**.
-
-Install [Homebrew](https://brew.sh) first, then:
-
-```bash
-brew install --cask gcc-arm-embedded          # arm-none-eabi-gcc + arm-none-eabi-gdb
-brew install open-ocd ninja cmake
-```
-
-`gdb-multiarch` is not packaged for macOS — the ARM cross toolchain ships its
-own `arm-none-eabi-gdb`, which is equivalent. Wherever this README says
+`gdb-multiarch` is not packaged for macOS. The ARM toolchain ships its own
+`arm-none-eabi-gdb`, which does the same job. Wherever this README says
 `gdb-multiarch`, use `arm-none-eabi-gdb` instead.
-
-On Apple Silicon, Homebrew installs to `/opt/homebrew/bin`; make sure it is on
-your `PATH` (`brew` normally handles this).
-
-Verify (versions this setup was tested with):
-```bash
-arm-none-eabi-gcc --version    # 15.3.1  (Arm GNU Toolchain 15.3.Rel1)
-arm-none-eabi-gdb --version    # 16.3
-openocd --version              # 0.12.0
-cmake --version                # 4.4.3   (3.20+ required)
-ninja --version                # 1.13.2
-```
-
-The toolchain is newer than the Ubuntu one above (GCC 15 vs 13, GDB 16 vs 14);
-both build this project without changes.
-
-The macOS Gatekeeper may quarantine the toolchain binaries on first run; if a
-tool is blocked, allow it in **System Settings → Privacy & Security**, or run
-`xattr -dr com.apple.quarantine "$(brew --prefix)/Caskroom/gcc-arm-embedded"`.
 
 ---
 
@@ -263,12 +227,7 @@ cmake --build build/blink --target disasm
 
 ## picocom (Parts 2 and 3)
 
-Install:
-
-```bash
-sudo apt install -y picocom      # Ubuntu
-brew install picocom             # macOS
-```
+picocom is installed by setup part 1D (STM32F4 Discovery board).
 
 Connect at 115200 baud, 8N1, no flow control:
 
