@@ -1,4 +1,4 @@
-/* main.c — STM32F4DISCOVERY bare-metal blink demo
+/* main.cpp — STM32F4DISCOVERY bare-metal blink demo
  *
  * Part 1 (always): Green LED (PD12) blinks at 0.5 Hz — 1 s ON, 1 s OFF.
  * Part 2 (ENABLE_UART_TX): Prints a message over USART2 on each toggle.
@@ -49,7 +49,10 @@ static volatile uint32_t g_ticks = 0;          /* ms counter, set by SysTick ISR
 static volatile uint32_t g_half_period_ms = DEFAULT_PERIOD_MS / 2U;
 
 /* ── SysTick interrupt handler ──────────────────────────────────────────── */
-void SysTick_Handler(void) {
+/* extern "C": this file is C++, and C++ mangles function names. The startup
+ * code's vector table refers to the plain C name SysTick_Handler, so without
+ * extern "C" this function would not replace the default handler. */
+extern "C" void SysTick_Handler(void) {
     g_ticks++;
 }
 

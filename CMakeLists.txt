@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(stm32_blink C ASM)
+project(stm32_blink CXX C ASM)
 
 # ── Feature flags ──────────────────────────────────────────────────────────
 option(ENABLE_UART_TX
@@ -20,6 +20,11 @@ set(CPU_FLAGS "-mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard")
 set(CMAKE_C_FLAGS
     "${CPU_FLAGS} -Os -g -ffunction-sections -fdata-sections -Wall -Wextra -ffreestanding"
     CACHE STRING "" FORCE)
+# main.cpp: C++17 without exceptions or RTTI, as in first_et_project, so the
+# code is as small as the C version.
+set(CMAKE_CXX_FLAGS
+    "${CPU_FLAGS} -Os -g -ffunction-sections -fdata-sections -Wall -Wextra -std=c++17 -fno-exceptions -fno-rtti"
+    CACHE STRING "" FORCE)
 set(CMAKE_ASM_FLAGS
     "${CPU_FLAGS}"
     CACHE STRING "" FORCE)
@@ -28,7 +33,7 @@ set(CMAKE_ASM_FLAGS
 add_executable(firmware.elf
     startup_stm32f407.s
     syscalls.c
-    main.c
+    main.cpp
 )
 
 # Header search path: project root (for stm32f407.h)

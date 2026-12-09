@@ -13,6 +13,14 @@ Three progressive features, each enabled by a compile-time flag.
 
 No RTOS, no HAL — direct register access only.
 
+`main.cpp` is C++ written in a C style (C++17, no exceptions or RTTI), the
+same language as the ExecuTorch projects that follow, so you can carry this
+code into them unchanged. Startup is assembly and `syscalls.c` is C. One
+C++ detail matters on bare metal: interrupt handlers such as
+`SysTick_Handler` are declared `extern "C"`, because C++ changes ("mangles")
+function names and the vector table in the startup code looks for the plain
+C name. The comment above `SysTick_Handler` in `main.cpp` explains it.
+
 ---
 
 ## Prerequisites
