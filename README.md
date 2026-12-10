@@ -1,4 +1,4 @@
-Requires setup 1B (1D if using the board) (setup v2)
+Requires setup [1B](https://github.com/ColoradoEmbeddedAI/setup/blob/main/parts/1B-arm-toolchain-and-renode.md) ([1D](https://github.com/ColoradoEmbeddedAI/setup/blob/main/parts/1D-stm32f4-discovery-board.md) if using the board) ([setup v2](https://github.com/ColoradoEmbeddedAI/setup))
 
 # STM32F4DISCOVERY Blink Demo
 
@@ -25,9 +25,9 @@ C name. The comment above `SysTick_Handler` in `main.cpp` explains it.
 
 ## Prerequisites
 
-Setup part 1B (ARM toolchain and Renode) installs the ARM GCC toolchain,
+Setup part [1B (ARM toolchain and Renode)](https://github.com/ColoradoEmbeddedAI/setup/blob/main/parts/1B-arm-toolchain-and-renode.md) installs the ARM GCC toolchain,
 CMake and Ninja. That is enough to build. To flash, debug and watch the UART
-on the board, also do setup part 1D (STM32F4 Discovery board).
+on the board, also do setup part [1D (STM32F4 Discovery board)](https://github.com/ColoradoEmbeddedAI/setup/blob/main/parts/1D-stm32f4-discovery-board.md).
 
 If you don't have the board, build the `uart-rxtx` variant here and run it
 in Renode with `first_renode`.
