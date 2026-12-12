@@ -132,7 +132,8 @@ resets the chip and closes OpenOCD so the chip runs freely.
 > USB device (via libusb), not through a serial/`tty` port. `interface/stlink.cfg`
 > supplies the ST-LINK USB VID/PID list and OpenOCD claims the first matching
 > probe automatically — nothing to pass on the command line. This is a separate
-> connection from the USB-UART adapter picocom uses (`/dev/tty.usbserial-*`). If
+> connection from the USB-UART adapter picocom uses (`/dev/ttyUSB0` on Linux/WSL,
+> `/dev/cu.usbserial-*` on macOS). If
 > you have more than one ST-LINK attached, disambiguate with `-c "adapter serial
 > <hex-serial>"`.
 
@@ -240,11 +241,19 @@ picocom is installed by setup part 1D (STM32F4 Discovery board).
 Connect at 115200 baud, 8N1, no flow control:
 
 ```bash
-picocom -b 115200 --imap lfcrlf /dev/ttyUSB0
+picocom -b 115200 /dev/ttyUSB0
 # adjust the device node to your adapter:
-#   Ubuntu: /dev/ttyUSB0  (or /dev/ttyACM0)
-#   macOS:  /dev/tty.usbserial-XXXX  — run `ls /dev/tty.usb*` to find it
+#   Ubuntu / WSL: /dev/ttyUSB0  (or /dev/ttyACM0)
+#   macOS:        /dev/cu.usbserial-XXXX  (use cu.*, not tty.*)
 ```
+
+To find the port, run `python3 -m serial.tools.list_ports -v` (pyserial, from
+setup part 1D; activate the venv you installed it into first) and look for the
+USB-UART adapter (e.g. CP2102). On macOS, `ls /dev/cu.*` works too.
+
+The firmware already sends `\r\n` line endings, so no `--imap` option is
+needed. The blank line between messages in the output below is part of the
+firmware's output.
 
 To exit picocom at any time: **Ctrl-A** then **Ctrl-X**.
 
